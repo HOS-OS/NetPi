@@ -1,0 +1,9 @@
+{
+    "modual": [
+      {
+        "name": "Check Internet",
+        "icon": "./checkint.png",
+        "loadFile": "check_internet.sh"
+      }
+    ]
+}

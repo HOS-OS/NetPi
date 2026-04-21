@@ -1,0 +1,10 @@
+{
+  "module": [
+    {
+      "name": "API Test Suite",
+      "icon": "test.png",
+      "loadFile": "script.py",
+      "interface": "index.html"
+    }
+  ]
+}

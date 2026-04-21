@@ -1,0 +1,892 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>Module Interface</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<style>
+    * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+    }
+
+    body {
+        font-family: Arial, sans-serif;
+        background-color: #f5f5f5;
+        padding: 10px;
+        min-height: 100vh;
+        margin: 0;
+    }
+
+    .container {
+        max-width: 100%;
+        margin: 0;
+    }
+
+    h1 {
+        text-align: center;
+        margin-bottom: 15px;
+        color: #333;
+        font-size: 20px;
+    }
+
+    .modules-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 10px;
+        padding: 10px;
+        max-height: calc(100vh - 120px);
+        overflow-y: auto;
+    }
+
+    .module-card {
+        background: white;
+        border-radius: 8px;
+        padding: 15px;
+        text-align: center;
+        box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        cursor: pointer;
+        transition: transform 0.1s, box-shadow 0.1s;
+        border: none;
+        font-size: 14px;
+        height: 120px;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        align-items: center;
+    }
+
+    .module-card:active {
+        transform: scale(0.98);
+        box-shadow: 0 1px 4px rgba(0,0,0,0.2);
+    }
+
+    .module-icon {
+        width: 48px;
+        height: 48px;
+        margin-bottom: 8px;
+        object-fit: contain;
+    }
+
+    .module-name {
+        font-weight: bold;
+        color: #333;
+        font-size: 14px;
+        line-height: 1.2;
+    }
+
+    .terminal-view {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100vw;
+        height: 100vh;
+        background: #000;
+        color: #0f0;
+        z-index: 1000;
+        display: none;
+        flex-direction: column;
+    }
+
+    .interface-view {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100vw;
+        height: 100vh;
+        background: #fff;
+        z-index: 1000;
+        display: none;
+        flex-direction: column;
+    }
+
+    .interface-frame {
+        flex: 1;
+        border: none;
+        width: 100%;
+        height: 100%;
+    }
+
+    .terminal-header {
+        padding: 15px;
+        background: #222;
+        color: white;
+        text-align: center;
+        font-size: 18px;
+        font-weight: bold;
+        border-bottom: 1px solid #333;
+    }
+
+    .terminal-output {
+        flex: 1;
+        padding: 15px;
+        font-family: 'Courier New', monospace;
+        font-size: 12px;
+        line-height: 1.3;
+        overflow-y: auto;
+        white-space: pre-wrap;
+        word-wrap: break-word;
+    }
+
+    .back-button {
+        position: fixed;
+        bottom: 15px;
+        left: 50%;
+        transform: translateX(-50%);
+        padding: 12px 25px;
+        font-size: 16px;
+        background: #333;
+        color: white;
+        border: none;
+        border-radius: 20px;
+        cursor: pointer;
+        box-shadow: 0 3px 10px rgba(0,0,0,0.3);
+        transition: background 0.2s;
+        z-index: 1001;
+        min-width: 100px;
+        touch-action: manipulation;
+    }
+
+    .back-button:hover {
+        background: #555;
+    }
+
+    .back-button:active {
+        background: #111;
+    }
+
+    .loading-screen {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100vw;
+        height: 100vh;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        align-items: center;
+        z-index: 2000;
+    }
+
+    .loading-content {
+        text-align: center;
+        color: white;
+    }
+
+    .loading-spinner {
+        width: 60px;
+        height: 60px;
+        border: 4px solid rgba(255, 255, 255, 0.3);
+        border-radius: 50%;
+        border-top-color: white;
+        animation: spin 1s ease-in-out infinite;
+        margin-bottom: 20px;
+    }
+
+    .loading-title {
+        font-size: 24px;
+        font-weight: bold;
+        margin-bottom: 10px;
+    }
+
+    .loading-text {
+        font-size: 16px;
+        opacity: 0.8;
+        margin-bottom: 30px;
+    }
+
+    .loading-progress {
+        width: 200px;
+        height: 4px;
+        background: rgba(255, 255, 255, 0.3);
+        border-radius: 2px;
+        overflow: hidden;
+    }
+
+    .loading-progress-bar {
+        height: 100%;
+        background: white;
+        border-radius: 2px;
+        width: 0%;
+        animation: progress 2s ease-in-out infinite;
+    }
+
+    @keyframes spin {
+        to {
+            transform: rotate(360deg);
+        }
+    }
+
+    @keyframes progress {
+        0% { width: 0%; }
+        50% { width: 100%; }
+        100% { width: 0%; }
+    }
+
+    .main-interface {
+        opacity: 0;
+        transform: translateY(20px);
+        transition: opacity 0.5s ease, transform 0.5s ease;
+    }
+
+    .main-interface.loaded {
+        opacity: 1;
+        transform: translateY(0);
+    }
+
+    .loading {
+        text-align: center;
+        color: #666;
+        font-style: italic;
+        padding: 20px;
+    }
+
+    .error {
+        color: #f44;
+        text-align: center;
+        padding: 20px;
+    }
+
+    .no-modules {
+        text-align: center;
+        color: #666;
+        padding: 40px 20px;
+        line-height: 1.5;
+    }
+
+    .no-modules h3 {
+        color: #333;
+        margin-bottom: 10px;
+    }
+
+    .no-modules p {
+        margin-bottom: 8px;
+        font-size: 14px;
+    }
+
+    .retry-button {
+        background: #007bff;
+        color: white;
+        border: none;
+        padding: 10px 20px;
+        border-radius: 5px;
+        cursor: pointer;
+        font-size: 14px;
+        margin-top: 15px;
+    }
+
+    .retry-button:hover {
+        background: #0056b3;
+    }
+
+    /* Touch-friendly adjustments for small screens */
+    @media (max-width: 768px) {
+        .modules-grid {
+            gap: 8px;
+            padding: 8px;
+        }
+        
+        .module-card {
+            height: 110px;
+            padding: 12px;
+        }
+        
+        .module-icon {
+            width: 40px;
+            height: 40px;
+        }
+        
+        .module-name {
+            font-size: 12px;
+        }
+        
+        .terminal-output {
+            font-size: 11px;
+            padding: 12px;
+        }
+        
+        h1 {
+            font-size: 18px;
+            margin-bottom: 10px;
+        }
+    }
+
+    /* Optimized for 3.5 inch screen */
+    @media (max-width: 480px) {
+        body {
+            padding: 5px;
+        }
+        
+        .modules-grid {
+            gap: 6px;
+            padding: 5px;
+            max-height: calc(100vh - 80px);
+        }
+        
+        .module-card {
+            height: 100px;
+            padding: 10px;
+            border-radius: 6px;
+        }
+        
+        .module-icon {
+            width: 36px;
+            height: 36px;
+            margin-bottom: 6px;
+        }
+        
+        .module-name {
+            font-size: 11px;
+        }
+        
+        h1 {
+            font-size: 16px;
+            margin-bottom: 8px;
+        }
+        
+        .back-button {
+            padding: 10px 20px;
+            font-size: 14px;
+            bottom: 10px;
+        }
+        
+        .terminal-header {
+            padding: 10px;
+            font-size: 14px;
+        }
+        
+        .no-modules {
+            padding: 30px 15px;
+        }
+        
+        .no-modules p {
+            font-size: 12px;
+        }
+        
+        /* Loading screen adjustments for mobile */
+        .loading-spinner {
+            width: 50px;
+            height: 50px;
+            border-width: 3px;
+        }
+        
+        .loading-title {
+            font-size: 20px;
+        }
+        
+        .loading-text {
+            font-size: 14px;
+        }
+        
+        .loading-progress {
+            width: 160px;
+            height: 3px;
+        }
+    }
+</style>
+</head>
+<body>
+    <!-- Loading Screen -->
+    <div class="loading-screen" id="loading-screen">
+        <div class="loading-content">
+            <div class="loading-spinner"></div>
+            <div class="loading-title">Module Interface</div>
+            <div class="loading-text" id="loading-text">Initializing...</div>
+            <div class="loading-progress">
+                <div class="loading-progress-bar"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Interface -->
+    <div class="main-interface" id="main-interface">
+        <div class="container">
+            <h1>Module Interface</h1>
+            <div id="modules-container">
+                <div class="loading">Loading modules...</div>
+            </div>
+            <div class="modules-grid" id="modules-grid" style="display: none;"></div>
+        </div>
+    </div>
+
+    <!-- Terminal View -->
+    <div class="terminal-view" id="terminal-view">
+        <div class="terminal-header" id="terminal-header">Terminal Output</div>
+        <div class="terminal-output" id="terminal-output"></div>
+        <button class="back-button" onclick="closeView()">Back</button>
+    </div>
+
+    <!-- Interface View -->
+    <div class="interface-view" id="interface-view">
+        <iframe class="interface-frame" id="interface-frame" src="about:blank"></iframe>
+        <button class="back-button" onclick="closeView()">Back</button>
+    </div>
+
+    <script>
+    let currentProcess = null;
+    let modules = [];
+    let currentModule = null;
+    let loadingStartTime = Date.now();
+
+    // Extension Data Store Helper Functions
+    window.ExtensionData = {
+        // Get data from extension data store
+        get: async function(extensionName, key) {
+            if (window.pywebview && window.pywebview.api) {
+                return await window.pywebview.api.get_extension_data(extensionName, key);
+            }
+            return "";
+        },
+
+        // Set data in extension data store
+        set: async function(extensionName, key, value) {
+            if (window.pywebview && window.pywebview.api) {
+                return await window.pywebview.api.set_extension_data(extensionName, key, value);
+            }
+            return false;
+        },
+
+        // Get all data for an extension
+        getAll: async function(extensionName) {
+            if (window.pywebview && window.pywebview.api) {
+                return await window.pywebview.api.get_all_extension_data(extensionName);
+            }
+            return {};
+        },
+
+        // Clear all data for an extension
+        clear: async function(extensionName) {
+            if (window.pywebview && window.pywebview.api) {
+                return await window.pywebview.api.clear_extension_data(extensionName);
+            }
+            return false;
+        }
+    };
+
+    // NEW: Enhanced API wrapper for all API extensions
+    window.API = {
+        // Command execution
+        executeCommand: async function(command, workingDirectory = null, extensionName = null) {
+            if (window.pywebview && window.pywebview.api) {
+                return await window.pywebview.api.execute_command(command, workingDirectory, extensionName);
+            }
+            return { success: false, output: "", error: "API not available" };
+        },
+
+        // Execute Python script
+        executePythonScript: async function(scriptContent, extensionName = null, workingDirectory = null) {
+            if (window.pywebview && window.pywebview.api) {
+                return await window.pywebview.api.execute_python_script(scriptContent, extensionName, workingDirectory);
+            }
+            return { success: false, output: "", error: "API not available" };
+        },
+
+        // Execute Bash script
+        executeBashScript: async function(scriptContent, extensionName = null, workingDirectory = null) {
+            if (window.pywebview && window.pywebview.api) {
+                return await window.pywebview.api.execute_bash_script(scriptContent, extensionName, workingDirectory);
+            }
+            return { success: false, output: "", error: "API not available" };
+        },
+
+        // Execute command asynchronously with streaming
+        executeCommandAsync: async function(command, extensionName, workingDirectory = null) {
+            if (window.pywebview && window.pywebview.api) {
+                return await window.pywebview.api.execute_command_async(command, extensionName, workingDirectory);
+            }
+            return { success: false, message: "API not available" };
+        },
+
+        // File operations
+        readFile: async function(filePath, encoding = 'utf-8') {
+            if (window.pywebview && window.pywebview.api) {
+                return await window.pywebview.api.read_file(filePath, encoding);
+            }
+            return { success: false, content: "", error: "API not available" };
+        },
+
+        writeFile: async function(filePath, content, encoding = 'utf-8') {
+            if (window.pywebview && window.pywebview.api) {
+                return await window.pywebview.api.write_file(filePath, content, encoding);
+            }
+            return { success: false, error: "API not available" };
+        },
+
+        listDirectory: async function(directoryPath) {
+            if (window.pywebview && window.pywebview.api) {
+                return await window.pywebview.api.list_directory(directoryPath);
+            }
+            return { success: false, items: [], error: "API not available" };
+        },
+
+        getCurrentDirectory: async function() {
+            if (window.pywebview && window.pywebview.api) {
+                return await window.pywebview.api.get_current_directory();
+            }
+            return { success: false, path: "", error: "API not available" };
+        },
+
+        fileExists: async function(filePath) {
+            if (window.pywebview && window.pywebview.api) {
+                return await window.pywebview.api.file_exists(filePath);
+            }
+            return { success: false, exists: false, is_file: false };
+        },
+
+        // System information
+        getSystemInfo: async function() {
+            if (window.pywebview && window.pywebview.api) {
+                return await window.pywebview.api.get_system_info();
+            }
+            return { success: false, info: {}, error: "API not available" };
+        },
+
+        // Utility
+        pingTest: async function() {
+            if (window.pywebview && window.pywebview.api) {
+                return await window.pywebview.api.ping_test();
+            }
+            return { success: false, message: "API not available", timestamp: new Date().toISOString() };
+        },
+
+        // Module operations (original functions)
+        getModules: async function() {
+            if (window.pywebview && window.pywebview.api) {
+                return await window.pywebview.api.get_modules();
+            }
+            return [];
+        },
+
+        runScript: async function(moduleIndex) {
+            if (window.pywebview && window.pywebview.api) {
+                return await window.pywebview.api.run_script(moduleIndex);
+            }
+        },
+
+        reloadModules: async function() {
+            if (window.pywebview && window.pywebview.api) {
+                return await window.pywebview.api.reload_modules();
+            }
+            return [];
+        }
+    };
+
+    // Global callback for when extension data is updated
+    window.extensionDataUpdated = function(extensionName, key, value) {
+        // This function is called whenever extension data changes
+        // HTML interfaces can override this to get real-time updates
+        console.log(`Extension data updated: ${extensionName}.${key} = ${value}`);
+        
+        // Trigger custom event for interfaces to listen to
+        window.dispatchEvent(new CustomEvent('extensionDataChanged', {
+            detail: { extensionName, key, value }
+        }));
+    };
+
+    function updateLoadingText(text) {
+        const loadingText = document.getElementById('loading-text');
+        if (loadingText) {
+            loadingText.textContent = text;
+        }
+    }
+
+    function showMainInterface() {
+        const loadingScreen = document.getElementById('loading-screen');
+        const mainInterface = document.getElementById('main-interface');
+        
+        // Calculate minimum loading time (at least 1 second for better UX)
+        const minLoadTime = 1000;
+        const elapsed = Date.now() - loadingStartTime;
+        const remainingTime = Math.max(0, minLoadTime - elapsed);
+        
+        setTimeout(() => {
+            loadingScreen.style.display = 'none';
+            mainInterface.classList.add('loaded');
+        }, remainingTime);
+    }
+
+    async function loadModules() {
+        try {
+            updateLoadingText('Connecting to backend...');
+            
+            // Load modules from Python backend
+            if (window.pywebview && window.pywebview.api) {
+                updateLoadingText('Loading modules...');
+                modules = await window.API.getModules();
+                
+                updateLoadingText('Preparing interface...');
+                await new Promise(resolve => setTimeout(resolve, 300)); // Brief delay
+                
+                displayModules();
+                showMainInterface();
+            } else {
+                // Fallback for testing in browser
+                updateLoadingText('Backend unavailable');
+                await new Promise(resolve => setTimeout(resolve, 500));
+                
+                document.getElementById('modules-container').innerHTML = 
+                    '<div class="error">Python backend not available. Please run with pywebview.<br><button class="retry-button" onclick="location.reload()">Retry</button></div>';
+                showMainInterface();
+            }
+        } catch (error) {
+            console.error('Error loading modules:', error);
+            updateLoadingText('Error loading modules');
+            await new Promise(resolve => setTimeout(resolve, 500));
+            
+            document.getElementById('modules-container').innerHTML = 
+                '<div class="error">Error loading modules: ' + error.message + '<br><button class="retry-button" onclick="loadModules()">Retry</button></div>';
+            showMainInterface();
+        }
+    }
+
+    function displayModules() {
+        const container = document.getElementById('modules-container');
+        const grid = document.getElementById('modules-grid');
+        
+        if (modules.length === 0) {
+            container.innerHTML = `
+                <div class="no-modules">
+                    <h3>No Modules Found</h3>
+                    <p>No extensions were found in the extensions directory.</p>
+                    <p>To add modules:</p>
+                    <p>1. Create a folder in the 'extensions' directory</p>
+                    <p>2. Add a 'module.json' file with your module configuration</p>
+                    <p>3. Include your script and icon files</p>
+                    <button class="retry-button" onclick="reloadModules()">Refresh</button>
+                </div>
+            `;
+            return;
+        }
+
+        grid.innerHTML = '';
+        modules.forEach((module, index) => {
+            const card = document.createElement('button');
+            card.className = 'module-card';
+            card.onclick = () => openModule(module);
+            
+            // Add visual indicator for interface type
+            const hasInterface = module.hasInterface;
+            const interfaceIndicator = hasInterface ? '🌐' : '⚡';
+            
+            card.innerHTML = `
+                <img src="${module.icon}" alt="${module.name}" class="module-icon" 
+                     onerror="this.style.display='none';">
+                <div class="module-name">${interfaceIndicator} ${module.name}</div>
+            `;
+            
+            grid.appendChild(card);
+        });
+
+        container.style.display = 'none';
+        grid.style.display = 'grid';
+    }
+
+    function openModule(module) {
+        currentModule = module;
+        const moduleIndex = modules.indexOf(module);
+        
+        if (module.hasInterface) {
+            // Show HTML interface and run script
+            document.getElementById('interface-frame').src = module.interface;
+            document.getElementById('interface-view').style.display = 'flex';
+            
+            // Run the script automatically
+            if (window.pywebview && window.pywebview.api) {
+                window.API.runScript(moduleIndex);
+            }
+        } else {
+            // Show terminal interface and run script
+            document.getElementById('terminal-header').textContent = module.name;
+            document.getElementById('terminal-output').textContent = '';
+            document.getElementById('terminal-view').style.display = 'flex';
+            
+            // Add initial message and run script
+            appendOutput(`Starting ${module.name}...`);
+            appendOutput('─'.repeat(50));
+            
+            if (window.pywebview && window.pywebview.api) {
+                window.API.runScript(moduleIndex);
+            } else {
+                // Fallback simulation for testing
+                simulateScriptExecution(module);
+            }
+        }
+    }
+
+    function runModule(module) {
+        // This function is now merged into openModule
+        openModule(module);
+    }
+
+    function runModuleScript() {
+        // This function is no longer needed but kept for compatibility
+        if (!currentModule) return;
+        
+        const moduleIndex = modules.indexOf(currentModule);
+        
+        if (window.pywebview && window.pywebview.api) {
+            window.API.runScript(moduleIndex);
+        }
+    }
+
+    function simulateScriptExecution(module) {
+        // This simulates the script execution for browser testing
+        const messages = [
+            'Initializing...',
+            'Loading configuration...',
+            'Connecting to services...',
+            'Processing data...',
+            'Generating report...',
+            'Task completed successfully!'
+        ];
+        
+        let index = 0;
+        const interval = setInterval(() => {
+            if (index < messages.length) {
+                appendOutput(messages[index]);
+                index++;
+            } else {
+                clearInterval(interval);
+                appendOutput('─'.repeat(50));
+                appendOutput('Script execution finished.');
+            }
+        }, 1000);
+    }
+
+    function appendOutput(line) {
+        const output = document.getElementById('terminal-output');
+        const timestamp = new Date().toLocaleTimeString();
+        output.textContent += `[${timestamp}] ${line}\n`;
+        output.scrollTop = output.scrollHeight;
+    }
+
+    function closeView() {
+        document.getElementById('terminal-view').style.display = 'none';
+        document.getElementById('interface-view').style.display = 'none';
+        
+        // Reset iframe
+        document.getElementById('interface-frame').src = 'about:blank';
+        
+        currentModule = null;
+        if (currentProcess) {
+            currentProcess = null;
+        }
+    }
+
+    // Handle escape key to close views
+    document.addEventListener('keydown', function(e) {
+        if (e.key === 'Escape') {
+            const terminalVisible = document.getElementById('terminal-view').style.display === 'flex';
+            const interfaceVisible = document.getElementById('interface-view').style.display === 'flex';
+            
+            if (terminalVisible || interfaceVisible) {
+                closeView();
+            }
+        }
+    });
+
+    // Load modules when page loads
+    document.addEventListener('DOMContentLoaded', function() {
+        loadingStartTime = Date.now();
+        updateLoadingText('Starting up...');
+        
+        // Wait for pywebview to be ready
+        function waitForPywebview() {
+            if (window.pywebview && window.pywebview.api) {
+                updateLoadingText('Backend connected');
+                setTimeout(loadModules, 200); // Small delay for smoother UX
+            } else {
+                updateLoadingText('Waiting for backend...');
+                setTimeout(waitForPywebview, 100);
+            }
+        }
+        
+        waitForPywebview();
+    });
+
+    // Also try loading when pywebview is ready (if it fires)
+    window.addEventListener('pywebviewready', function() {
+        if (!modules.length) { // Only load if not already loaded
+            updateLoadingText('Backend ready');
+            loadModules();
+        }
+    });
+
+    // API functions for Python integration
+    window.appendOutput = appendOutput;
+
+    // Reload modules function for development
+    window.reloadModules = async function() {
+        if (window.pywebview && window.pywebview.api) {
+            const container = document.getElementById('modules-container');
+            const grid = document.getElementById('modules-grid');
+            
+            // Show loading state
+            container.innerHTML = '<div class="loading">Reloading modules...</div>';
+            container.style.display = 'block';
+            grid.style.display = 'none';
+            
+            try {
+                modules = await window.API.reloadModules();
+                displayModules();
+            } catch (error) {
+                console.error('Error reloading modules:', error);
+                container.innerHTML = 
+                    '<div class="error">Error reloading modules: ' + error.message + '<br><button class="retry-button" onclick="reloadModules()">Retry</button></div>';
+            }
+        }
+    };
+
+    // Helper function for extensions to monitor async command execution
+    window.monitorAsyncExecution = function(extensionName, onUpdate) {
+        let previousStatus = '';
+        
+        const checkStatus = async () => {
+            try {
+                const status = await window.ExtensionData.get(extensionName, 'status');
+                const output = await window.ExtensionData.get(extensionName, 'output');
+                const error = await window.ExtensionData.get(extensionName, 'error');
+                const progress = await window.ExtensionData.get(extensionName, 'progress');
+                
+                if (status !== previousStatus || output || error) {
+                    if (onUpdate) {
+                        onUpdate({
+                            status: status,
+                            output: output,
+                            error: error,
+                            progress: progress
+                        });
+                    }
+                    previousStatus = status;
+                }
+                
+                // Continue monitoring if still running
+                if (status === 'running' || status === 'starting') {
+                    setTimeout(checkStatus, 500); // Check every 500ms
+                }
+            } catch (e) {
+                console.error('Error monitoring execution:', e);
+            }
+        };
+        
+        checkStatus();
+    };
+
+    // Debug helper - expose API to global scope for testing
+    if (typeof window !== 'undefined') {
+        window.debugAPI = {
+            API: window.API,
+            ExtensionData: window.ExtensionData,
+            monitorAsyncExecution: window.monitorAsyncExecution,
+            modules: () => modules,
+            currentModule: () => currentModule
+        };
+        
+        console.log('Debug API available at window.debugAPI');
+        console.log('Available functions:', Object.keys(window.debugAPI));
+    }
+    </script>
+</body>
+</html>

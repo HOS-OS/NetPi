@@ -1,0 +1,9 @@
+{
+    "modual": [
+      {
+        "name": "Switch Info",
+        "icon": "./switch.png",
+        "loadFile": "get_switch_info.sh"
+      }
+    ]
+}

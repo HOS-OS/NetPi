@@ -1,0 +1,884 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>API Test Suite</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+            color: #333;
+        }
+
+        .container {
+            max-width: 600px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+            color: white;
+            padding: 20px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 24px;
+            margin-bottom: 5px;
+        }
+
+        .header p {
+            opacity: 0.9;
+            font-size: 14px;
+        }
+
+        .content {
+            padding: 20px;
+            max-height: 70vh;
+            overflow-y: auto;
+        }
+
+        .test-section {
+            margin-bottom: 25px;
+            border: 1px solid #e0e0e0;
+            border-radius: 8px;
+            overflow: hidden;
+        }
+
+        .section-header {
+            background: #f8f9fa;
+            padding: 12px 15px;
+            font-weight: bold;
+            color: #495057;
+            border-bottom: 1px solid #e0e0e0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .section-content {
+            padding: 15px;
+        }
+
+        .test-button {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 14px;
+            transition: transform 0.2s, box-shadow 0.2s;
+            margin-right: 10px;
+            margin-bottom: 10px;
+        }
+
+        .test-button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .test-button:active {
+            transform: translateY(0);
+        }
+
+        .test-button:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+
+        .output-area {
+            background: #2d3748;
+            color: #e2e8f0;
+            padding: 15px;
+            border-radius: 6px;
+            font-family: 'Courier New', monospace;
+            font-size: 12px;
+            line-height: 1.4;
+            max-height: 200px;
+            overflow-y: auto;
+            margin-top: 10px;
+            white-space: pre-wrap;
+            word-wrap: break-word;
+        }
+
+        .status-badge {
+            padding: 4px 8px;
+            border-radius: 12px;
+            font-size: 12px;
+            font-weight: bold;
+        }
+
+        .status-success {
+            background: #d4edda;
+            color: #155724;
+        }
+
+        .status-error {
+            background: #f8d7da;
+            color: #721c24;
+        }
+
+        .status-running {
+            background: #fff3cd;
+            color: #856404;
+        }
+
+        .status-idle {
+            background: #e2e3e5;
+            color: #6c757d;
+        }
+
+        .input-group {
+            margin: 10px 0;
+        }
+
+        .input-group label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: 500;
+            color: #495057;
+        }
+
+        .input-group input, 
+        .input-group textarea {
+            width: 100%;
+            padding: 8px 12px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-size: 14px;
+            font-family: inherit;
+        }
+
+        .input-group textarea {
+            resize: vertical;
+            min-height: 80px;
+            font-family: 'Courier New', monospace;
+            font-size: 12px;
+        }
+
+        .info-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin: 10px 0;
+        }
+
+        .info-item {
+            background: #f8f9fa;
+            padding: 8px 12px;
+            border-radius: 4px;
+            font-size: 12px;
+        }
+
+        .info-item strong {
+            color: #495057;
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 20px;
+            background: #e0e0e0;
+            border-radius: 10px;
+            overflow: hidden;
+            margin: 10px 0;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #4facfe 0%, #00f2fe 100%);
+            width: 0%;
+            transition: width 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 12px;
+            font-weight: bold;
+        }
+
+        .log-container {
+            max-height: 300px;
+            overflow-y: auto;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+        }
+
+        .log-entry {
+            padding: 5px 10px;
+            border-bottom: 1px solid #eee;
+            font-size: 12px;
+            font-family: 'Courier New', monospace;
+        }
+
+        .log-entry:last-child {
+            border-bottom: none;
+        }
+
+        .log-entry.info {
+            background: #f8f9fa;
+        }
+
+        .log-entry.success {
+            background: #d4edda;
+            color: #155724;
+        }
+
+        .log-entry.error {
+            background: #f8d7da;
+            color: #721c24;
+        }
+
+        .clear-button {
+            background: #6c757d;
+            color: white;
+            border: none;
+            padding: 5px 10px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 12px;
+            float: right;
+            margin-bottom: 10px;
+        }
+
+        .clear-button:hover {
+            background: #5a6268;
+        }
+
+        @media (max-width: 600px) {
+            .container {
+                margin: 0;
+                border-radius: 0;
+                min-height: 100vh;
+            }
+
+            .info-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .test-button {
+                width: 100%;
+                margin-right: 0;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🧪 API Test Suite</h1>
+            <p>Comprehensive testing of Enhanced API Extensions</p>
+        </div>
+        
+        <div class="content">
+            <!-- System Info Section -->
+            <div class="test-section">
+                <div class="section-header">
+                    <span>📊 System Information</span>
+                    <span class="status-badge status-idle" id="system-status">Idle</span>
+                </div>
+                <div class="section-content">
+                    <button class="test-button" onclick="testSystemInfo()">Get System Info</button>
+                    <button class="test-button" onclick="testPing()">Ping Test</button>
+                    <div id="system-info" class="info-grid"></div>
+                </div>
+            </div>
+
+            <!-- Command Execution Section -->
+            <div class="test-section">
+                <div class="section-header">
+                    <span>⚡ Command Execution</span>
+                    <span class="status-badge status-idle" id="command-status">Idle</span>
+                </div>
+                <div class="section-content">
+                    <div class="input-group">
+                        <label for="command-input">Command to execute:</label>
+                        <input type="text" id="command-input" value="echo 'Hello from API!'" placeholder="Enter command...">
+                    </div>
+                    <button class="test-button" onclick="testCommand()">Execute Command</button>
+                    <button class="test-button" onclick="testAsyncCommand()">Execute Async</button>
+                    <div class="output-area" id="command-output" style="display: none;"></div>
+                </div>
+            </div>
+
+            <!-- Script Execution Section -->
+            <div class="test-section">
+                <div class="section-header">
+                    <span>🐍 Script Execution</span>
+                    <span class="status-badge status-idle" id="script-status">Idle</span>
+                </div>
+                <div class="section-content">
+                    <div class="input-group">
+                        <label for="python-script">Python Script:</label>
+                        <textarea id="python-script" placeholder="Enter Python code...">import sys
+import os
+print(f"Python version: {sys.version}")
+print(f"Current directory: {os.getcwd()}")
+print("Hello from Python API!")
+for i in range(3):
+    print(f"Step {i+1}/3")
+print("Script completed!")</textarea>
+                    </div>
+                    <button class="test-button" onclick="testPythonScript()">Execute Python</button>
+                    <button class="test-button" onclick="testBashScript()">Execute Bash</button>
+                    <div class="output-area" id="script-output" style="display: none;"></div>
+                </div>
+            </div>
+
+            <!-- File Operations Section -->
+            <div class="test-section">
+                <div class="section-header">
+                    <span>📁 File Operations</span>
+                    <span class="status-badge status-idle" id="file-status">Idle</span>
+                </div>
+                <div class="section-content">
+                    <button class="test-button" onclick="testFileOperations()">Test File I/O</button>
+                    <button class="test-button" onclick="testDirectoryList()">List Directory</button>
+                    <button class="test-button" onclick="testCurrentDir()">Get Current Dir</button>
+                    <div class="output-area" id="file-output" style="display: none;"></div>
+                </div>
+            </div>
+
+            <!-- Extension Data Section -->
+            <div class="test-section">
+                <div class="section-header">
+                    <span>💾 Extension Data Store</span>
+                    <span class="status-badge status-idle" id="data-status">Idle</span>
+                </div>
+                <div class="section-content">
+                    <div class="input-group">
+                        <label for="data-key">Key:</label>
+                        <input type="text" id="data-key" value="test_key" placeholder="Enter key...">
+                    </div>
+                    <div class="input-group">
+                        <label for="data-value">Value:</label>
+                        <input type="text" id="data-value" value="test_value" placeholder="Enter value...">
+                    </div>
+                    <button class="test-button" onclick="testDataStore()">Set Data</button>
+                    <button class="test-button" onclick="testDataGet()">Get Data</button>
+                    <button class="test-button" onclick="testDataGetAll()">Get All Data</button>
+                    <button class="test-button" onclick="testDataClear()">Clear Data</button>
+                    <div class="output-area" id="data-output" style="display: none;"></div>
+                </div>
+            </div>
+
+            <!-- Async Monitoring Section -->
+            <div class="test-section">
+                <div class="section-header">
+                    <span>📡 Async Monitoring</span>
+                    <span class="status-badge status-idle" id="async-status">Idle</span>
+                </div>
+                <div class="section-content">
+                    <button class="test-button" onclick="testAsyncMonitoring()">Start Long Task</button>
+                    <button class="test-button" onclick="stopMonitoring()">Stop Monitoring</button>
+                    <div class="progress-bar">
+                        <div class="progress-fill" id="async-progress">0%</div>
+                    </div>
+                    <div class="output-area" id="async-output" style="display: none;"></div>
+                </div>
+            </div>
+
+            <!-- Test Log Section -->
+            <div class="test-section">
+                <div class="section-header">
+                    <span>📋 Test Log</span>
+                    <button class="clear-button" onclick="clearLog()">Clear</button>
+                </div>
+                <div class="section-content">
+                    <div class="log-container" id="test-log"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const extensionName = 'api_test';
+        let isMonitoring = false;
+        let monitoringInterval = null;
+
+        // Utility Functions
+        function log(message, type = 'info') {
+            const logContainer = document.getElementById('test-log');
+            const entry = document.createElement('div');
+            entry.className = `log-entry ${type}`;
+            entry.textContent = `[${new Date().toLocaleTimeString()}] ${message}`;
+            logContainer.appendChild(entry);
+            logContainer.scrollTop = logContainer.scrollHeight;
+        }
+
+        function updateStatus(section, status, message = '') {
+            const statusElement = document.getElementById(`${section}-status`);
+            statusElement.className = `status-badge status-${status}`;
+            statusElement.textContent = message || status.charAt(0).toUpperCase() + status.slice(1);
+        }
+
+        function showOutput(elementId, content) {
+            const element = document.getElementById(elementId);
+            element.textContent = content;
+            element.style.display = 'block';
+        }
+
+        function clearLog() {
+            document.getElementById('test-log').innerHTML = '';
+        }
+
+        // Test Functions
+        async function testSystemInfo() {
+            updateStatus('system', 'running');
+            log('Testing system information API...');
+            
+            try {
+                const result = await window.parent.API.getSystemInfo();
+                if (result.success) {
+                    const info = result.info;
+                    const infoContainer = document.getElementById('system-info');
+                    infoContainer.innerHTML = `
+                        <div class="info-item"><strong>Platform:</strong> ${info.platform}</div>
+                        <div class="info-item"><strong>Architecture:</strong> ${info.architecture}</div>
+                        <div class="info-item"><strong>Python:</strong> ${info.python_version}</div>
+                        <div class="info-item"><strong>Processor:</strong> ${info.processor}</div>
+                        <div class="info-item"><strong>Memory Total:</strong> ${info.memory_total}</div>
+                        <div class="info-item"><strong>Memory Available:</strong> ${info.memory_available}</div>
+                    `;
+                    updateStatus('system', 'success');
+                    log('System information retrieved successfully', 'success');
+                } else {
+                    throw new Error(result.error);
+                }
+            } catch (error) {
+                updateStatus('system', 'error');
+                log(`System info test failed: ${error}`, 'error');
+            }
+        }
+
+        async function testPing() {
+            updateStatus('system', 'running');
+            log('Testing API connectivity...');
+            
+            try {
+                const result = await window.parent.API.pingTest();
+                if (result.success) {
+                    updateStatus('system', 'success');
+                    log(`Ping successful: ${result.message} at ${result.timestamp}`, 'success');
+                } else {
+                    throw new Error('Ping failed');
+                }
+            } catch (error) {
+                updateStatus('system', 'error');
+                log(`Ping test failed: ${error}`, 'error');
+            }
+        }
+
+        async function testCommand() {
+            const command = document.getElementById('command-input').value;
+            if (!command) return;
+
+            updateStatus('command', 'running');
+            log(`Executing command: ${command}`);
+            
+            try {
+                const result = await window.parent.API.executeCommand(command);
+                if (result.success) {
+                    showOutput('command-output', `Exit Code: ${result.success ? 0 : 1}\n\nOutput:\n${result.output}\n\nErrors:\n${result.error}`);
+                    updateStatus('command', 'success');
+                    log('Command executed successfully', 'success');
+                } else {
+                    showOutput('command-output', `Error: ${result.error}`);
+                    updateStatus('command', 'error');
+                    log(`Command failed: ${result.error}`, 'error');
+                }
+            } catch (error) {
+                updateStatus('command', 'error');
+                log(`Command execution failed: ${error}`, 'error');
+            }
+        }
+
+        async function testAsyncCommand() {
+            const command = document.getElementById('command-input').value;
+            if (!command) return;
+
+            updateStatus('command', 'running');
+            log(`Executing async command: ${command}`);
+            
+            try {
+                const result = await window.parent.API.executeCommandAsync(command, extensionName);
+                if (result.success) {
+                    log('Async command started, monitoring execution...', 'info');
+                    
+                    // Monitor execution
+                    window.parent.monitorAsyncExecution(extensionName, (data) => {
+                        showOutput('command-output', `Status: ${data.status}\n\nOutput:\n${data.output}\n\nErrors:\n${data.error}`);
+                        
+                        if (data.status === 'completed') {
+                            updateStatus('command', 'success');
+                            log('Async command completed successfully', 'success');
+                        } else if (data.status === 'error') {
+                            updateStatus('command', 'error');
+                            log(`Async command failed: ${data.error}`, 'error');
+                        }
+                    });
+                } else {
+                    throw new Error(result.error || 'Failed to start async command');
+                }
+            } catch (error) {
+                updateStatus('command', 'error');
+                log(`Async command failed: ${error}`, 'error');
+            }
+        }
+
+        async function testPythonScript() {
+            const script = document.getElementById('python-script').value;
+            if (!script) return;
+
+            updateStatus('script', 'running');
+            log('Executing Python script...');
+            
+            try {
+                const result = await window.parent.API.executePythonScript(script, extensionName);
+                if (result.success) {
+                    showOutput('script-output', `Output:\n${result.output}\n\nErrors:\n${result.error}`);
+                    updateStatus('script', 'success');
+                    log('Python script executed successfully', 'success');
+                } else {
+                    showOutput('script-output', `Error: ${result.error}`);
+                    updateStatus('script', 'error');
+                    log(`Python script failed: ${result.error}`, 'error');
+                }
+            } catch (error) {
+                updateStatus('script', 'error');
+                log(`Python script execution failed: ${error}`, 'error');
+            }
+        }
+
+        async function testBashScript() {
+            const bashScript = `#!/bin/bash
+echo "Hello from Bash API!"
+echo "Current directory: $(pwd)"
+echo "Available files:"
+ls -la | head -5
+echo "Bash script completed!"`;
+
+            updateStatus('script', 'running');
+            log('Executing Bash script...');
+            
+            try {
+                const result = await window.parent.API.executeBashScript(bashScript, extensionName);
+                if (result.success) {
+                    showOutput('script-output', `Output:\n${result.output}\n\nErrors:\n${result.error}`);
+                    updateStatus('script', 'success');
+                    log('Bash script executed successfully', 'success');
+                } else {
+                    showOutput('script-output', `Error: ${result.error}`);
+                    updateStatus('script', 'error');
+                    log(`Bash script failed: ${result.error}`, 'error');
+                }
+            } catch (error) {
+                updateStatus('script', 'error');
+                log(`Bash script execution failed: ${error}`, 'error');
+            }
+        }
+
+        async function testFileOperations() {
+            updateStatus('file', 'running');
+            log('Testing file operations...');
+            
+            try {
+                // Write file
+                const testContent = `API Test File\nGenerated at: ${new Date().toISOString()}\nTest data: Hello World!`;
+                const writeResult = await window.parent.API.writeFile('api_test_file.txt', testContent);
+                
+                if (!writeResult.success) {
+                    throw new Error(`Write failed: ${writeResult.error}`);
+                }
+
+                // Read file back
+                const readResult = await window.parent.API.readFile('api_test_file.txt');
+                if (!readResult.success) {
+                    throw new Error(`Read failed: ${readResult.error}`);
+                }
+
+                // Check if file exists
+                const existsResult = await window.parent.API.fileExists('api_test_file.txt');
+                if (!existsResult.success) {
+                    throw new Error(`File exists check failed`);
+                }
+
+                showOutput('file-output', `File Operations Results:
+✓ File written successfully (${testContent.length} bytes)
+✓ File read successfully (${readResult.content.length} bytes)
+✓ File exists: ${existsResult.exists}
+✓ Is file: ${existsResult.is_file}
+
+File content preview:
+${readResult.content.substring(0, 200)}${readResult.content.length > 200 ? '...' : ''}`);
+
+                updateStatus('file', 'success');
+                log('File operations completed successfully', 'success');
+            } catch (error) {
+                updateStatus('file', 'error');
+                log(`File operations failed: ${error}`, 'error');
+                showOutput('file-output', `Error: ${error}`);
+            }
+        }
+
+        async function testDirectoryList() {
+            updateStatus('file', 'running');
+            log('Listing directory contents...');
+            
+            try {
+                const result = await window.parent.API.listDirectory('.');
+                if (result.success) {
+                    const items = result.items;
+                    let output = `Directory listing (${items.length} items):\n\n`;
+                    
+                    items.forEach(item => {
+                        const type = item.is_directory ? '[DIR]' : '[FILE]';
+                        const size = item.is_file ? ` (${item.size} bytes)` : '';
+                        output += `${type} ${item.name}${size}\n`;
+                    });
+                    
+                    showOutput('file-output', output);
+                    updateStatus('file', 'success');
+                    log(`Directory listed: ${items.length} items`, 'success');
+                } else {
+                    throw new Error(result.error);
+                }
+            } catch (error) {
+                updateStatus('file', 'error');
+                log(`Directory listing failed: ${error}`, 'error');
+            }
+        }
+
+        async function testCurrentDir() {
+            updateStatus('file', 'running');
+            log('Getting current directory...');
+            
+            try {
+                const result = await window.parent.API.getCurrentDirectory();
+                if (result.success) {
+                    showOutput('file-output', `Current directory:\n${result.path}`);
+                    updateStatus('file', 'success');
+                    log(`Current directory: ${result.path}`, 'success');
+                } else {
+                    throw new Error(result.error);
+                }
+            } catch (error) {
+                updateStatus('file', 'error');
+                log(`Get current directory failed: ${error}`, 'error');
+            }
+        }
+
+        async function testDataStore() {
+            const key = document.getElementById('data-key').value;
+            const value = document.getElementById('data-value').value;
+            
+            if (!key || !value) {
+                log('Please enter both key and value', 'error');
+                return;
+            }
+
+            updateStatus('data', 'running');
+            log(`Setting data: ${key} = ${value}`);
+            
+            try {
+                const result = await window.parent.ExtensionData.set(extensionName, key, value);
+                if (result) {
+                    showOutput('data-output', `Data stored successfully:\nKey: ${key}\nValue: ${value}`);
+                    updateStatus('data', 'success');
+                    log('Data stored successfully', 'success');
+                } else {
+                    throw new Error('Failed to store data');
+                }
+            } catch (error) {
+                updateStatus('data', 'error');
+                log(`Data storage failed: ${error}`, 'error');
+            }
+        }
+
+        async function testDataGet() {
+            const key = document.getElementById('data-key').value;
+            
+            if (!key) {
+                log('Please enter a key', 'error');
+                return;
+            }
+
+            updateStatus('data', 'running');
+            log(`Getting data for key: ${key}`);
+            
+            try {
+                const result = await window.parent.ExtensionData.get(extensionName, key);
+                showOutput('data-output', `Retrieved data:\nKey: ${key}\nValue: ${result || '(empty)'}`);
+                updateStatus('data', 'success');
+                log(`Data retrieved: ${result}`, 'success');
+            } catch (error) {
+                updateStatus('data', 'error');
+                log(`Data retrieval failed: ${error}`, 'error');
+            }
+        }
+
+        async function testDataGetAll() {
+            updateStatus('data', 'running');
+            log('Getting all extension data...');
+            
+            try {
+                const result = await window.parent.ExtensionData.getAll(extensionName);
+                const keys = Object.keys(result);
+                
+                let output = `All extension data (${keys.length} items):\n\n`;
+                if (keys.length === 0) {
+                    output += '(no data stored)';
+                } else {
+                    keys.forEach(key => {
+                        output += `${key}: ${result[key]}\n`;
+                    });
+                }
+                
+                showOutput('data-output', output);
+                updateStatus('data', 'success');
+                log(`Retrieved all data: ${keys.length} items`, 'success');
+            } catch (error) {
+                updateStatus('data', 'error');
+                log(`Get all data failed: ${error}`, 'error');
+            }
+        }
+
+        async function testDataClear() {
+            updateStatus('data', 'running');
+            log('Clearing all extension data...');
+            
+            try {
+                const result = await window.parent.ExtensionData.clear(extensionName);
+                if (result) {
+                    showOutput('data-output', 'All extension data cleared successfully');
+                    updateStatus('data', 'success');
+                    log('Extension data cleared', 'success');
+                } else {
+                    throw new Error('Failed to clear data');
+                }
+            } catch (error) {
+                updateStatus('data', 'error');
+                log(`Data clearing failed: ${error}`, 'error');
+            }
+        }
+
+        async function testAsyncMonitoring() {
+            updateStatus('async', 'running');
+            log('Starting async monitoring test...');
+            isMonitoring = true;
+            
+            try {
+                // Start a long-running command
+                const longCommand = 'for i in {1..10}; do echo "Step $i/10"; sleep 1; done; echo "Long task completed!"';
+                const result = await window.parent.API.executeCommandAsync(longCommand, extensionName);
+                
+                if (result.success) {
+                    log('Long-running task started, monitoring progress...', 'info');
+                    
+                    // Start monitoring
+                    window.parent.monitorAsyncExecution(extensionName, (data) => {
+                        if (!isMonitoring) return;
+                        
+                        showOutput('async-output', `Status: ${data.status}\n\nOutput:\n${data.output}\n\nErrors:\n${data.error}`);
+                        
+                        // Update progress bar
+                        const progressBar = document.getElementById('async-progress');
+                        const progress = data.progress || 0;
+                        progressBar.style.width = `${progress}%`;
+                        progressBar.textContent = `${progress}%`;
+                        
+                        if (data.status === 'completed') {
+                            updateStatus('async', 'success');
+                            log('Async task completed successfully', 'success');
+                            isMonitoring = false;
+                        } else if (data.status === 'error') {
+                            updateStatus('async', 'error');
+                            log(`Async task failed: ${data.error}`, 'error');
+                            isMonitoring = false;
+                        }
+                    });
+                } else {
+                    throw new Error(result.message || 'Failed to start async task');
+                }
+            } catch (error) {
+                updateStatus('async', 'error');
+                log(`Async monitoring failed: ${error}`, 'error');
+                isMonitoring = false;
+            }
+        }
+
+        function stopMonitoring() {
+            isMonitoring = false;
+            updateStatus('async', 'idle');
+            log('Monitoring stopped', 'info');
+            
+            // Reset progress bar
+            const progressBar = document.getElementById('async-progress');
+            progressBar.style.width = '0%';
+            progressBar.textContent = '0%';
+        }
+
+        // Initialize the test suite
+        function initTestSuite() {
+            log('API Test Suite initialized', 'success');
+            log('Ready to test Enhanced API Extensions', 'info');
+            
+            // Listen for extension data changes
+            window.addEventListener('extensionDataChanged', (event) => {
+                if (event.detail.extensionName === extensionName) {
+                    log(`Extension data changed: ${event.detail.key} = ${event.detail.value}`, 'info');
+                }
+            });
+            
+            // Test basic connectivity on load
+            testPing();
+        }
+
+        // Run initialization when page loads
+        document.addEventListener('DOMContentLoaded', initTestSuite);
+
+        // Also run if already loaded
+        if (document.readyState === 'loading') {
+            document.addEventListener('DOMContentLoaded', initTestSuite);
+        } else {
+            initTestSuite();
+        }
+
+        // Expose test functions to global scope for debugging
+        window.testFunctions = {
+            testSystemInfo,
+            testPing,
+            testCommand,
+            testAsyncCommand,
+            testPythonScript,
+            testBashScript,
+            testFileOperations,
+            testDirectoryList,
+            testCurrentDir,
+            testDataStore,
+            testDataGet,
+            testDataGetAll,
+            testDataClear,
+            testAsyncMonitoring,
+            stopMonitoring
+        };
+
+        console.log('API Test Suite loaded. Test functions available at window.testFunctions');
+    </script>
+</body>
+</html>

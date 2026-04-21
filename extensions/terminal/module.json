@@ -1,0 +1,9 @@
+{
+    "modual": [
+      {
+        "name": "terminal app",
+        "icon": "./terminal.png",
+        "loadFile": "terminal.py"
+      }
+    ]
+}

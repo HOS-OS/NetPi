@@ -1,0 +1,9 @@
+{
+    "modual": [
+      {
+        "name": "Network Info",
+        "icon": "./netinfo.png",
+        "loadFile": "get_network_info.sh"
+      }
+    ]
+}

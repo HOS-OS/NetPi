@@ -1,0 +1,9 @@
+{
+    "modual": [
+      {
+        "name": "Iperf3 Server",
+        "icon": "./iperf.png",
+        "loadFile": "iperf3_server.sh"
+      }
+    ]
+}

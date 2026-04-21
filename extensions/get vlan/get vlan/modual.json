@@ -1,0 +1,9 @@
+{
+    "modual": [
+      {
+        "name": "Vlan Info",
+        "icon": "./vlan.png",
+        "loadFile": "get_vlan_info.sh"
+      }
+    ]
+}

@@ -1,0 +1,9 @@
+{
+    "modual": [
+      {
+        "name": "Trace Route",
+        "icon": "./route.png",
+        "loadFile": "trace_route.sh"
+      }
+    ]
+}
